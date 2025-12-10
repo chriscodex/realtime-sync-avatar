@@ -4,7 +4,7 @@ let scene, camera, renderer, mouth;
 
 export function initThreeScene() {
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff); // fondo blanco para que todo se vea
+  scene.background = new THREE.Color(0xffffff);
 
   camera = new THREE.PerspectiveCamera(
     75,
@@ -12,31 +12,49 @@ export function initThreeScene() {
     0.1,
     1000
   );
+  camera.position.z = 3;
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
+  document.getElementById("three-container").appendChild(renderer.domElement);
 
-  // en lugar de pegarlo al body a pelo, si quieres, luego lo movemos a un div
-  document.body.appendChild(renderer.domElement);
+  // Luz suave
+  const light = new THREE.AmbientLight(0xffffff, 1.2);
+  scene.add(light);
 
-  // Cara (esfera)
+  // --- CABEZA ---
   const faceGeom = new THREE.SphereGeometry(1, 32, 32);
-  const faceMat = new THREE.MeshBasicMaterial({ color: 0xf0c0a0 });
+  const faceMat = new THREE.MeshStandardMaterial({
+    color: 0xf2c9a0,
+    roughness: 0.4,
+    metalness: 0.0,
+  });
   const face = new THREE.Mesh(faceGeom, faceMat);
   scene.add(face);
 
-  // Boca más grande y visible
-  const mouthGeom = new THREE.PlaneGeometry(0.6, 0.2);
+  // --- OJOS ---
+  const eyeGeom = new THREE.SphereGeometry(0.13, 16, 16);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+
+  const leftEye = new THREE.Mesh(eyeGeom, eyeMat);
+  const rightEye = new THREE.Mesh(eyeGeom, eyeMat);
+
+  leftEye.position.set(-0.35, 0.3, 0.9);
+  rightEye.position.set(0.35, 0.3, 0.9);
+
+  face.add(leftEye);
+  face.add(rightEye);
+
+  // --- BOCA ---
+  const mouthGeom = new THREE.PlaneGeometry(0.6, 0.15);
   const mouthMat = new THREE.MeshBasicMaterial({
     color: 0x000000,
-    side: THREE.DoubleSide, // para asegurarnos que se vea
+    side: THREE.DoubleSide,
   });
-  mouth = new THREE.Mesh(mouthGeom, mouthMat);
-  mouth.position.y = -0.3;
-  mouth.position.z = 0.95; // ligeramente hacia adelante de la esfera
-  face.add(mouth);
 
-  camera.position.z = 3;
+  mouth = new THREE.Mesh(mouthGeom, mouthMat);
+  mouth.position.set(0, -0.3, 1.01);
+  face.add(mouth);
 
   animate();
 }
@@ -46,13 +64,14 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-export function updateMouth(mouthOpen) {
+// Recibe un valor de 0 a 1 y escala la boca
+export function updateMouth(value) {
   if (mouth) {
-    // que se note bastante el cambio
     const minScale = 0.2;
-    const maxScale = 2;
-    const scaleY = minScale + mouthOpen * (maxScale - minScale);
+    const maxScale = 1.8;
 
-    mouth.scale.y = scaleY;
+    const scaleY = minScale + value * (maxScale - minScale);
+
+    mouth.scale.set(1, scaleY, 1); // se estira simétricamente
   }
 }

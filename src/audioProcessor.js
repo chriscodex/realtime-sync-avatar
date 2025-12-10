@@ -20,11 +20,8 @@ export async function startAudioProcessing(callback) {
     const rms = Math.sqrt(sum / dataArray.length);
 
     // amplificamos bastante la señal
-    let mouthOpen = rms * 25; // prueba con 20–40 si quieres
+    let mouthOpen = rms * 40;
     if (mouthOpen > 1) mouthOpen = 1;
-
-    // console.log para ver que sí cambia
-    // console.log("rms:", rms.toFixed(4), "mouthOpen:", mouthOpen.toFixed(2));
 
     callback(mouthOpen);
 

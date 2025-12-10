@@ -24,8 +24,17 @@ function App() {
         fontFamily: "system-ui, sans-serif",
       }}
     >
-      <h1>AI Avatar Lip-Sync Demo</h1>
-      <p>Habla al micrófono y fíjate cómo se abre y cierra la boca.</p>
+      <div
+        id="three-container"
+        style={{
+          width: "100vw",
+          height: "100vh",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          zIndex: 1,
+        }}
+      ></div>
     </div>
   );
 }
